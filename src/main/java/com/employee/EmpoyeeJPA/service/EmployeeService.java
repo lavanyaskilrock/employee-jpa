@@ -5,7 +5,6 @@ import com.employee.EmpoyeeJPA.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class EmployeeService {
@@ -39,8 +38,4 @@ public class EmployeeService {
         return employeeRepository.findAll();
     }
 
-
-    public void deleteEmployee(int id) {
-        employeeRepository.deleteById(id);
-    }
 }
