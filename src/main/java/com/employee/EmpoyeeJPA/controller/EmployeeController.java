@@ -37,7 +37,10 @@ public class EmployeeController {
     public List<Employee> getEmployees() {
         return employeeService.getAllEmployees();
     }
-
+    @GetMapping("/departments/{departmentId}/employees")
+    public List<Employee> getEmployeesByDepartmentId(@PathVariable Integer departmentId) {
+        return employeeService.getEmployeesByDepartmentId(departmentId);
+    }
 
 }
 
