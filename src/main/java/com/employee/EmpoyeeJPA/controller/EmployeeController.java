@@ -1,0 +1,43 @@
+package com.employee.EmpoyeeJPA.controller;
+
+import com.employee.EmpoyeeJPA.entity.Employee;
+import com.employee.EmpoyeeJPA.service.EmployeeService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+public class EmployeeController {
+
+    private final EmployeeService employeeService;
+    public EmployeeController(EmployeeService employeeService) {
+        this.employeeService = employeeService;
+    }
+
+    @PostMapping("/employee")
+    public String createEmployee(@RequestBody Employee emp) {
+        employeeService.addEmployee(emp);
+        return "Employee Added";
+    }
+
+    @PostMapping("/employees")
+    public String createEmployees(@RequestBody List<Employee> employeeList) {
+        employeeService.addEmployees(employeeList);
+        return "Employees Added";
+    }
+
+    @GetMapping("/employee/{id}")
+    public Employee getEmployee(@PathVariable("id") int id) {
+        Employee emp = employeeService.getEmployeeById(id);
+            return emp;
+
+    }
+
+    @GetMapping("/employees")
+    public List<Employee> getEmployees() {
+        return employeeService.getAllEmployees();
+    }
+
+
+}
+
