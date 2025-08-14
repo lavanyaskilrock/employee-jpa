@@ -1,6 +1,7 @@
 package com.employee.EmpoyeeJPA.controller;
 
 import com.employee.EmpoyeeJPA.entity.Employee;
+import com.employee.EmpoyeeJPA.entity.Skill;
 import com.employee.EmpoyeeJPA.service.EmployeeService;
 import org.springframework.web.bind.annotation.*;
 
@@ -41,6 +42,17 @@ public class EmployeeController {
     public List<Employee> getEmployeesByDepartmentId(@PathVariable Integer departmentId) {
         return employeeService.getEmployeesByDepartmentId(departmentId);
     }
+    @GetMapping("/skills/{skillId}/employees")
+    public List<Employee> getEmployeesBySkillId(@PathVariable Integer skillId) {
+        return employeeService.getEmployeesBySkillId(skillId);
+    }
+
+
+    @PostMapping("/skills")
+    public Skill addSkill(@RequestBody Skill skill) {
+        return employeeService.addSkill(skill);
+    }
+
 
 }
 

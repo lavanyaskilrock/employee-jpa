@@ -89,4 +89,11 @@ public class EmployeeService {
     public List<Employee> getEmployeesByDepartmentId(Integer departmentId) {
         return employeeRepository.findByDepartmentId(departmentId);
     }
+    public List<Employee> getEmployeesBySkillId(Integer id) {
+        return employeeRepository.findBySkillsId(id);
+    }
+
+    public Skill addSkill(Skill skill) {
+        return skillRepository.save(skill);
+    }
 }
