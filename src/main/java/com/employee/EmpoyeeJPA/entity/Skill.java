@@ -16,7 +16,9 @@ public class Skill {
 
     private String skillName;
 
-    @ManyToMany(mappedBy = "skills")
+    @ManyToOne
+    @JoinColumn(name = "employee_id")
     @JsonIgnore
-    private List<Employee> employees;
+    private Employee employee;
+    ;
 }

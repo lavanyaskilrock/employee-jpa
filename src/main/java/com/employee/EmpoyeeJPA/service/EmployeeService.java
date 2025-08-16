@@ -54,17 +54,9 @@ public class EmployeeService {
         }
 
         if (employee.getSkills() != null) {
-            List<Skill> updatedSkills = new ArrayList<Skill>();
             for (Skill skill : employee.getSkills()) {
-                Skill existingSkill = skillRepository.findBySkillName(skill.getSkillName());
-                if (existingSkill != null) {
-                    updatedSkills.add(existingSkill);
-                } else {
-                    Skill savedSkill = skillRepository.save(skill);
-                    updatedSkills.add(savedSkill);
-                }
+                skill.setEmployee(employee);
             }
-            employee.setSkills(updatedSkills);
         }
 
         if (employee.getAddresses() != null) {
@@ -102,17 +94,9 @@ public class EmployeeService {
             }
 
             if (employee.getSkills() != null) {
-                List<Skill> updatedSkills = new ArrayList<Skill>();
                 for (Skill skill : employee.getSkills()) {
-                    Skill existingSkill = skillRepository.findBySkillName(skill.getSkillName());
-                    if (existingSkill != null) {
-                        updatedSkills.add(existingSkill);
-                    } else {
-                        Skill savedSkill = skillRepository.save(skill);
-                        updatedSkills.add(savedSkill);
-                    }
+                    skill.setEmployee(employee);
                 }
-                employee.setSkills(updatedSkills);
             }
 
             if (employee.getAddresses() != null) {
@@ -125,8 +109,9 @@ public class EmployeeService {
         employeeRepository.saveAll(employees);
     }
 
-    public Employee getEmployeeById(int id) {
-        return employeeRepository.findById(id).orElse(null);
+    public Employee getEmployeeBySkillId(Integer id) {
+        Skill skill = skillRepository.findById(id).orElse(null);
+        return (skill != null) ? skill.getEmployee() : null;
     }
 
     public List<Employee> getAllEmployees() {
@@ -136,14 +121,20 @@ public class EmployeeService {
     public List<Employee> getEmployeesByDepartmentId(Integer departmentId) {
         return employeeRepository.findByDepartment_Id(departmentId);
     }
-
-    public List<Employee> getEmployeesBySkillId(Integer id) {
-        return employeeRepository.findBySkills_Id(id);
+    public List<Employee> getEmployeesBySameSkill(Integer skillId) {
+        return employeeRepository.findEmployeesBySameSkill(skillId);
     }
 
-    public Skill getSkillByName(String skillName) {
+
+
+    public Employee getEmployeeById(Integer id) {
+        return employeeRepository.findById(id).orElse(null);
+    }
+
+    public List<Skill> getSkillByName(String skillName) {
         return skillRepository.findBySkillName(skillName);
     }
+
 
     public Skill addSkill(Skill skill) {
         return skillRepository.save(skill);

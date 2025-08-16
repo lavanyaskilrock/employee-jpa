@@ -53,7 +53,7 @@ public class EmployeeController {
     }
     @GetMapping("/skills/{skillId}/employees")
     public List<Employee> getEmployeesBySkillId(@PathVariable Integer skillId) {
-        return employeeService.getEmployeesBySkillId(skillId);
+        return employeeService.getEmployeesBySameSkill(skillId);
     }
 
 

@@ -1,6 +1,7 @@
 package com.employee.EmpoyeeJPA.entity;
 import lombok.Data;
 import javax.persistence.*;
+import java.util.ArrayList;
 import java.util.List;
 @Data
 @Entity
@@ -15,11 +16,6 @@ public class Employee {
     @ManyToOne
     @JoinColumn(name = "department_id")
     private Department department;
-    @ManyToMany(cascade = { CascadeType.MERGE })
-    @JoinTable(
-            name = "employee_skills",
-            joinColumns = @JoinColumn(name = "employee_id"),
-            inverseJoinColumns = @JoinColumn(name = "skill_id")
-    )
-    private List<Skill> skills;
+    @OneToMany(mappedBy = "employee", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Skill> skills = new ArrayList<>();
 }
