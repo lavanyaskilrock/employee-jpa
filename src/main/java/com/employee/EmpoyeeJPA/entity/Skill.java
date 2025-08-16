@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import javax.persistence.*;
+import java.util.List;
 
 @Data
 @Entity
@@ -15,8 +16,7 @@ public class Skill {
 
     private String skillName;
 
-    @ManyToOne
-    @JoinColumn(name = "employee_id")
+    @ManyToMany(mappedBy = "skills")
     @JsonIgnore
-    private Employee employee;
+    private List<Employee> employees;
 }

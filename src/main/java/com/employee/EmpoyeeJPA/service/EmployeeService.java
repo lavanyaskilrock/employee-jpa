@@ -1,4 +1,5 @@
 package com.employee.EmpoyeeJPA.service;
+
 import com.employee.EmpoyeeJPA.entity.Address;
 import com.employee.EmpoyeeJPA.entity.Department;
 import com.employee.EmpoyeeJPA.entity.Employee;
@@ -7,45 +8,60 @@ import com.employee.EmpoyeeJPA.repository.AddressRepository;
 import com.employee.EmpoyeeJPA.repository.DepartmentRepository;
 import com.employee.EmpoyeeJPA.repository.EmployeeRepository;
 import com.employee.EmpoyeeJPA.repository.SkillRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
 @Service
 public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
     private final SkillRepository skillRepository;
-    private final AddressRepository addressRepository;
+
     public EmployeeService(EmployeeRepository employeeRepository,
                            DepartmentRepository departmentRepository,
-                           SkillRepository skillRepository,
-                           AddressRepository addressRepository) {
+                           SkillRepository skillRepository) {
         this.employeeRepository = employeeRepository;
         this.departmentRepository = departmentRepository;
         this.skillRepository = skillRepository;
-        this.addressRepository = addressRepository;
     }
 
-
     public void addEmployee(Employee employee) {
-        if (employee.getDepartment() != null && employee.getDepartment().getId() != null) {
-            Department existingDept = departmentRepository.findById(employee.getDepartment().getId())
-                    .orElseThrow(() -> new RuntimeException("Department not found with id " + employee.getDepartment().getId()));
-            employee.setDepartment(existingDept);
+        if (employee.getDepartment() != null) {
+            Department dept = employee.getDepartment();
+
+            if (dept.getId() != null) {
+                Department existingDept = departmentRepository.findDepartmentById(dept.getId());
+                if (existingDept != null) {
+                    employee.setDepartment(existingDept);
+                } else {Department savedDept = departmentRepository.save(dept);
+                    employee.setDepartment(savedDept);
+                }
+            } else {
+                Department existingDept = departmentRepository.findByName(dept.getName());
+                if (existingDept != null) {
+                    employee.setDepartment(existingDept);
+                } else {
+                    Department savedDept = departmentRepository.save(dept);
+                    employee.setDepartment(savedDept);
+                }
+            }
         }
 
         if (employee.getSkills() != null) {
-            List<Skill> updatedSkills = new ArrayList<>();
+            List<Skill> updatedSkills = new ArrayList<Skill>();
             for (Skill skill : employee.getSkills()) {
-                if (skill.getId() != null) {
-                    Skill existingSkill = skillRepository.findById(skill.getId())
-                            .orElseThrow(() -> new RuntimeException("Skill not found with id " + skill.getId()));
+                Skill existingSkill = skillRepository.findBySkillName(skill.getSkillName());
+                if (existingSkill != null) {
                     updatedSkills.add(existingSkill);
                 } else {
-                    skill.setEmployee(employee);
-                    updatedSkills.add(skill);
+                    Skill savedSkill = skillRepository.save(skill);
+                    updatedSkills.add(savedSkill);
                 }
             }
             employee.setSkills(updatedSkills);
@@ -60,18 +76,48 @@ public class EmployeeService {
         employeeRepository.save(employee);
     }
 
-
     public void addEmployees(List<Employee> employees) {
         for (Employee employee : employees) {
-            if (employee.getAddresses() != null) {
-                for (Address address : employee.getAddresses()) {
-                    address.setEmployee(employee);
+
+            if (employee.getDepartment() != null) {
+                Department dept = employee.getDepartment();
+
+                if (dept.getId() != null) {
+                    Department existingDept = departmentRepository.findDepartmentById(dept.getId());
+                    if (existingDept != null) {
+                        employee.setDepartment(existingDept);
+                    } else {
+                        Department savedDept = departmentRepository.save(dept);
+                        employee.setDepartment(savedDept);
+                    }
+                } else {
+                    Department existingDept = departmentRepository.findByName(dept.getName());
+                    if (existingDept != null) {
+                        employee.setDepartment(existingDept);
+                    } else {
+                        Department savedDept = departmentRepository.save(dept);
+                        employee.setDepartment(savedDept);
+                    }
                 }
             }
 
             if (employee.getSkills() != null) {
+                List<Skill> updatedSkills = new ArrayList<Skill>();
                 for (Skill skill : employee.getSkills()) {
-                    skill.setEmployee(employee);
+                    Skill existingSkill = skillRepository.findBySkillName(skill.getSkillName());
+                    if (existingSkill != null) {
+                        updatedSkills.add(existingSkill);
+                    } else {
+                        Skill savedSkill = skillRepository.save(skill);
+                        updatedSkills.add(savedSkill);
+                    }
+                }
+                employee.setSkills(updatedSkills);
+            }
+
+            if (employee.getAddresses() != null) {
+                for (Address address : employee.getAddresses()) {
+                    address.setEmployee(employee);
                 }
             }
         }
@@ -86,14 +132,24 @@ public class EmployeeService {
     public List<Employee> getAllEmployees() {
         return employeeRepository.findAll();
     }
+
     public List<Employee> getEmployeesByDepartmentId(Integer departmentId) {
-        return employeeRepository.findByDepartmentId(departmentId);
+        return employeeRepository.findByDepartment_Id(departmentId);
     }
+
     public List<Employee> getEmployeesBySkillId(Integer id) {
-        return employeeRepository.findBySkillsId(id);
+        return employeeRepository.findBySkills_Id(id);
+    }
+
+    public Skill getSkillByName(String skillName) {
+        return skillRepository.findBySkillName(skillName);
     }
 
     public Skill addSkill(Skill skill) {
         return skillRepository.save(skill);
+    }
+
+    public Page<Employee> getAllEmployees(Pageable pageable) {
+        return employeeRepository.findAll(pageable);
     }
 }

@@ -3,6 +3,10 @@ package com.employee.EmpoyeeJPA.controller;
 import com.employee.EmpoyeeJPA.entity.Employee;
 import com.employee.EmpoyeeJPA.entity.Skill;
 import com.employee.EmpoyeeJPA.service.EmployeeService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,14 +33,19 @@ public class EmployeeController {
 
     @GetMapping("/employee/{id}")
     public Employee getEmployee(@PathVariable("id") int id) {
-        Employee emp = employeeService.getEmployeeById(id);
-            return emp;
-
+        return employeeService.getEmployeeById(id);
     }
-
     @GetMapping("/employees")
-    public List<Employee> getEmployees() {
-        return employeeService.getAllEmployees();
+    public Page<Employee> getEmployees(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        Sort.Direction sortDirection = direction.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sort));
+
+        return employeeService.getAllEmployees(pageable);
     }
     @GetMapping("/departments/{departmentId}/employees")
     public List<Employee> getEmployeesByDepartmentId(@PathVariable Integer departmentId) {
