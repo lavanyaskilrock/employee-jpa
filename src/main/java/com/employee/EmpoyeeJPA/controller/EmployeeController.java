@@ -2,11 +2,15 @@ package com.employee.EmpoyeeJPA.controller;
 
 import com.employee.EmpoyeeJPA.entity.Employee;
 import com.employee.EmpoyeeJPA.entity.Skill;
+import com.employee.EmpoyeeJPA.exception.EmployeeNotFoundException;
+import com.employee.EmpoyeeJPA.exception.ErrorResponse;
+import com.employee.EmpoyeeJPA.exception.SkillNotFoundException;
 import com.employee.EmpoyeeJPA.service.EmployeeService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,7 +36,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/employee/{id}")
-    public Employee getEmployee(@PathVariable("id") int id) {
+    public Employee getEmployee(@PathVariable("id") int id) throws EmployeeNotFoundException {
         return employeeService.getEmployeeById(id);
     }
     @GetMapping("/employees")
@@ -51,9 +55,9 @@ public class EmployeeController {
     public List<Employee> getEmployeesByDepartmentId(@PathVariable Integer departmentId) {
         return employeeService.getEmployeesByDepartmentId(departmentId);
     }
-    @GetMapping("/skills/{skillId}/employees")
-    public List<Employee> getEmployeesBySkillId(@PathVariable Integer skillId) {
-        return employeeService.getEmployeesBySameSkill(skillId);
+    @GetMapping("/skills/{id}/employees")
+    public Employee getEmployeeBySkill(@PathVariable Integer id) throws SkillNotFoundException {
+        return employeeService.getEmployeeBySkillId(id);
     }
 
 
@@ -63,5 +67,16 @@ public class EmployeeController {
     }
 
 
+    @ExceptionHandler(value=SkillNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleSkillNotFoundException(SkillNotFoundException skillNotFoundException){
+        return new ErrorResponse(HttpStatus.NOT_FOUND.value(),skillNotFoundException.getMessage());
+    }
+
+    @ExceptionHandler(value=EmployeeNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleEmployeeNotFoundException(EmployeeNotFoundException employeeNotFoundException){
+        return new ErrorResponse(HttpStatus.NOT_FOUND.value(),employeeNotFoundException.getMessage());
+    }
 }
 

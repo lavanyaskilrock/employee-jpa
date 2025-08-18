@@ -4,6 +4,8 @@ import com.employee.EmpoyeeJPA.entity.Address;
 import com.employee.EmpoyeeJPA.entity.Department;
 import com.employee.EmpoyeeJPA.entity.Employee;
 import com.employee.EmpoyeeJPA.entity.Skill;
+import com.employee.EmpoyeeJPA.exception.EmployeeNotFoundException;
+import com.employee.EmpoyeeJPA.exception.SkillNotFoundException;
 import com.employee.EmpoyeeJPA.repository.AddressRepository;
 import com.employee.EmpoyeeJPA.repository.DepartmentRepository;
 import com.employee.EmpoyeeJPA.repository.EmployeeRepository;
@@ -39,7 +41,8 @@ public class EmployeeService {
                 Department existingDept = departmentRepository.findDepartmentById(dept.getId());
                 if (existingDept != null) {
                     employee.setDepartment(existingDept);
-                } else {Department savedDept = departmentRepository.save(dept);
+                } else {
+                    Department savedDept = departmentRepository.save(dept);
                     employee.setDepartment(savedDept);
                 }
             } else {
@@ -109,9 +112,14 @@ public class EmployeeService {
         employeeRepository.saveAll(employees);
     }
 
-    public Employee getEmployeeBySkillId(Integer id) {
+    public Employee getEmployeeBySkillId(Integer id) throws SkillNotFoundException {
         Skill skill = skillRepository.findById(id).orElse(null);
-        return (skill != null) ? skill.getEmployee() : null;
+        if(skill!=null){
+            return skill.getEmployee();
+        }
+        else{
+            throw new SkillNotFoundException("Skill not found");
+        }
     }
 
     public List<Employee> getAllEmployees() {
@@ -127,8 +135,10 @@ public class EmployeeService {
 
 
 
-    public Employee getEmployeeById(Integer id) {
-        return employeeRepository.findById(id).orElse(null);
+    public Employee getEmployeeById(Integer id) throws EmployeeNotFoundException {
+        return employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
+
     }
 
     public List<Skill> getSkillByName(String skillName) {
